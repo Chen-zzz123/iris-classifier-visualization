@@ -1,0 +1,369 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=2.0cm,top=1.8cm,bottom=1.9cm]{geometry}
+\usepackage{libertinus}
+\usepackage{fontspec}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.86]}{}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{listings}
+\usepackage{lstlinebgrd}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{blueplot}{HTML}{3B6EA5}
+\definecolor{orangeplot}{HTML}{DE8A3B}
+\definecolor{greenplot}{HTML}{4E9A51}
+\definecolor{ink}{HTML}{25292F}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{rule}{HTML}{DDE1E7}
+
+\captionsetup{font=small,labelfont={bf,color=ink},textfont={color=ink},
+  labelsep=period,skip=4pt}
+\captionsetup[sub]{font=footnotesize,labelfont={bf}}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat{\subsection}[runin]{\normalfont\bfseries\color{ink}}{}{0em}{}[.]
+\titlespacing*{\subsection}{0pt}{5pt}{0.6em}
+
+\setlength{\parskip}{1.5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.0}
+\setlength{\emergencystretch}{2em}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blueplot}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{greenplot!70!black},
+  numbers=left, numberstyle=\tiny\color{muted}, numbersep=6pt,
+  showstringspaces=false, breaklines=true,
+  xleftmargin=16pt, aboveskip=0pt, belowskip=0pt,
+}
+\newtcolorbox{codebox}{colback=ink!3, colframe=rule, boxrule=0.4pt, arc=2pt,
+  left=4pt, right=4pt, top=3pt, bottom=3pt}
+
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title
+\begin{center}
+  {\color{muted}\small PYTHON PROGRAMMING \;\textbar\; PROJECT 2}\\[5pt]
+  {\LARGE\bfseries\color{ink} What the Two Iris Classifiers\\[1pt] Actually Predict}\\[6pt]
+  {\large\color{ink} Decision regions, a 3D boundary, a probability volume,\\
+   and a replay of 301 saved states}\\[8pt]
+  {\color{muted} Sihan Chen \;\textbar\; Student ID 2025681073 \;\textbar\; December 2026}
+\end{center}
+
+\vspace{-2pt}
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw=rule,fill=white,rounded corners=2pt,inner sep=3pt,
+              font=\scriptsize,align=center,text=ink,text width=2.0cm,
+              minimum height=0.68cm},
+  lab/.style={font=\scriptsize\bfseries,text=muted,text width=1.15cm,align=right},
+  ar/.style={-{Latex[length=1.3mm]},draw=muted}]
+  \node[box] (a) at (0,0) {150 flowers\\$x_3,x_4$ (cm)};
+  \node[box,right=4mm of a] (b) {split 105/45\\stratified};
+  \node[box,right=4mm of b] (c) {scaler fitted\\on the 105};
+  \node[box,right=4mm of c] (d) {logistic\\forest};
+  \node[box,right=4mm of d] (e) {19{,}200\\probes};
+  \node[box,right=4mm of e] (f) {argmax $\rightarrow$\\region map};
+  \foreach \i/\j in {a/b,b/c,c/d,d/e,e/f} \draw[ar] (\i)--(\j);
+  \node[lab,left=2mm of a] {Task 1};
+
+  \node[box,below=6mm of a] (g) {100 flowers\\$x_2,x_3,x_4$};
+  \node[box,right=4mm of g] (h) {binary\\logistic};
+  \node[box,right=4mm of h] (i) {$s=0$\\plane};
+  \node[box,right=4mm of i] (j) {768 probes\\$8\times12\times8$};
+  \node[box,right=4mm of j] (k) {301 saved\\$(W,b)$};
+  \node[box,right=4mm of k] (l) {replay\\frames};
+  \foreach \i/\j in {g/h,h/i,i/j,j/k,k/l} \draw[ar] (\i)--(\j);
+  \node[lab,left=2mm of g] {Tasks 2--4};
+\end{tikzpicture}
+\end{center}
+
+% ------------------------------------------------------------- 1. setup
+\section{Setup: what is measured, what is chosen}
+
+Every figure below comes from the supplied pipeline, unchanged: the four iris
+measurements, a stratified 70/30 split (105 training rows, 45 validation rows, 15 per
+species), and a \code{StandardScaler} fitted on the training rows only (petal length
+$3.785\pm1.776$\,cm, petal width $1.206\pm0.774$\,cm). The two-dimensional probe grid
+covers $x_3\in[0.6,7.3]$\,cm and $x_4\in[-0.1,2.8]$\,cm at $160\times120=19{,}200$ points.
+A probe is a \emph{chosen} model input, not a flower: nothing was measured at
+$(-0.1,2.8)$\,cm, and the grid is deliberately wider than the data so that the edge of each
+region stays visible.
+
+\subsection{Reading the colours}
+Setosa is blue, versicolor orange, virginica green, everywhere. Measured flowers are drawn
+at full saturation; predicted areas use the same hue whitened to 10--15\,\%, so a flower
+that disagrees with its background is visible at a glance. Probabilities are always mapped
+on a fixed $0$--$1$ scale, so a pale cell means ``unlikely'', not ``smallest value in this
+panel''. Dashed lines mark $p=0.5$: where a species stops being the more likely one.
+
+% ------------------------------------------------------------ 2. task 1
+\section{Task 1: two classifiers on the same grid}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.47\linewidth}
+  \includegraphics[width=\linewidth]{../project2-visualization-student/outputs/logistic_regions.png}
+  \caption{logistic regression}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\linewidth}
+  \includegraphics[width=\linewidth]{../project2-visualization-student/outputs/forest_regions.png}
+  \caption{random forest, 100 trees}
+\end{subfigure}
+\caption{Predicted species over petal length $x_3$ and petal width $x_4$ (cm). Same grid,
+same axis limits, same 150 flowers in both panels, so the drawings differ only because the
+models differ. Background colour is the winning species; thin grey lines mark cells where
+the winner changes, which also shows the $160\times120$ resolution of the probe grid.}
+\label{fig:regions}
+\end{figure}
+
+Both panels answer the same question --- which species wins at each point of the petal plane
+--- and they answer it with visibly different geometry. Logistic regression draws
+\emph{straight} boundaries: a softmax over two features gives each species a linear score,
+and the winner changes only where two scores tie. Its three pairwise tie-lines meet at
+$(-0.47,3.04)$\,cm, just outside the plotted window, which is why setosa and virginica
+never share a border here and both visible lines lean down to the right. The forest draws \emph{axis-aligned steps}, because each tree
+splits on one threshold at a time and the ensemble can only produce rectangles. Its map
+therefore contains small islands --- the thin versicolor sliver near $(5.0,1.5)$\,cm, the
+small virginica notch above it --- which follow a handful of training flowers rather than a
+structure in the data.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Held-out correct & Accuracy & Where the errors sit\\
+\midrule
+Logistic regression & 41 / 45 & 91.1\,\% & 4 errors, all with $p_{\text{win}}\in[0.55,0.62]$\\
+Random forest & 43 / 45 & 95.6\,\% & 2 errors, both at $x_4=1.7$\,cm\\
+\bottomrule
+\end{tabular}
+\caption{The same 45 held-out flowers. One flower is worth $2.2$ percentage points, so the
+two-point gap is exactly one flower --- a difference worth describing, not celebrating.}
+\label{tab:acc}
+\end{table}
+
+\subsection{The same question, asked as a probability}
+A region map throws the margin away: a confident region and a contested one look identical
+once only the winner is drawn. The probability maps keep it, on one common scale.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../project2-visualization-student/outputs/logistic_probabilities.png}
+\caption{Logistic regression. One panel per species, each with its own $0$--$1$ colourbar,
+one probability layer per class. Setosa saturates the lower-left wedge and vanishes towards the upper right; versicolor
+and virginica share a diagonal band where both panels sit in mid-tones. The dashed line is $p=0.5$.}
+\label{fig:problog}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{../project2-visualization-student/outputs/forest_probabilities.png}
+\caption{Random forest, same panels and same scale. This surface is \emph{quantised}: with
+100 trees $p$ can move only in steps of about $0.01$, so whole blocks share one tone. The
+step edges are the forest's own resolution, not a plotting artefact --- the same fact that
+makes its region map rectangular.}
+\label{fig:probforest}
+\end{figure}
+
+\subsection{Where the two species actually overlap}
+The four logistic errors are not scattered: they occupy a $1.2\times0.3$\,cm window, petal
+length $4.5$--$5.6$\,cm and width $1.4$--$1.7$\,cm, and in every case the wrong species wins
+by less than $0.07$ ($p=0.547$ for the versicolor flower at $(5.0,1.7)$; $p=0.596$ for the
+virginica flower at $(5.6,1.4)$). The forest makes two of the same mistakes. Over all 150
+flowers the logistic fit is right for 50/50 setosa, 48/50 versicolor and 46/50 virginica,
+and all six confusions run between the two petal-similar species.
+
+This is a limit of the \emph{input}, not of the fit. In that corner the largest versicolor
+petals and the smallest virginica petals occupy the same cells of the plane, so no line
+drawn in $(x_3,x_4)$ can separate them: the species are being told apart by measurements
+that have been projected away. Task 2 puts one of those measurements back.
+
+\begin{codebox}
+\begin{lstlisting}[linebackgroundcolor={\ifnum\value{lstnumber}=1 \color{blueplot!14}\fi
+                                     \ifnum\value{lstnumber}=3 \color{blueplot!14}\fi}]
+ax.contourf(xx, yy, region, levels=[-0.5, 0.5, 1.5, 2.5], colors=REGION_COLORS)
+ax.add_collection(LineCollection(_region_edges(xx, yy, region), linewidths=0.6))
+ax.scatter(X[:, 0], X[:, 1], c=[CLASS_COLORS[k] for k in y], s=40, edgecolors="white")
+ax.set_xlabel("petal length $x_3$ (cm)"); ax.set_ylabel("petal width $x_4$ (cm)")
+\end{lstlisting}
+\end{codebox}
+\vspace{2pt}
+{\footnotesize\color{muted}\textbf{Highlighted lines.} These two calls are the whole task:
+\code{contourf} colours the model's decision at each probe, \code{scatter} puts the measured
+flowers on top. The shared \code{xx, yy} and the explicit unit labels are what make the
+comparison in Figure~\ref{fig:regions} fair.\par}
+
+% ------------------------------------------------------------ 3. task 2
+\section{Task 2: the 0.5 boundary is a plane}
+
+The binary model is fitted to the 100 non-setosa flowers in raw centimetres, using sepal
+width $x_2$, petal length $x_3$ and petal width $x_4$. Its score and probability are
+
+\[
+s=-0.607\,x_2+2.795\,x_3+2.437\,x_4-15.980,\qquad
+q=P(\text{virginica}\mid \mathbf{x})=\frac{1}{1+e^{-s}} .
+\]
+
+Setting $s=0$ gives $q=0.5$: one linear equation in three unknowns, therefore a plane.
+Three properties follow from the coefficients. First, the normal $(-0.61,\,2.80,\,2.44)$
+points mostly along the two petal axes, so the boundary is close to the petal diagonal and
+only mildly tilted by sepal width. Second, per centimetre the two petal coefficients are
+nearly equal ($2.80$ vs.\ $2.44$), but the flowers spread $3.9$\,cm in length and only
+$1.5$\,cm in width, so petal length does most of the separating. Third, $w_2$ is
+\emph{negative}: at fixed petals a wider sepal makes virginica slightly less likely ---
+sepal width acts as a correction, not a signal. At $(x_2,x_3)=(3.00,5.00)$\,cm the plane
+sits at $x_4=1.57$\,cm, where the model returns $q=0.5001$; that single number ties the
+equation to the picture.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{../project2-visualization-student/outputs/boundary_3d.png}
+\caption{The fitted model's geometry seen from outside: 50 versicolor (orange) and 50
+virginica (green) flowers at their measured $(x_2,x_3,x_4)$ in cm, and the grey sheet where
+$q=0.5$. Flowers below/left of the sheet are versicolor, those above/right are virginica.
+The sheet is a view of the \emph{model}, the dots are the \emph{data}.}
+\label{fig:plane}
+\end{figure}
+
+The sheet is produced by solving the score equation for $x_3$ on a rectangle of
+$(x_2,x_4)$ values rather than for $x_4$. Both are valid; solving for $x_3$ keeps every
+vertex inside the plotted petal-length range, so the plane appears as one clean sheet
+instead of a fragment clipped by the axes box.
+
+\begin{codebox}
+\begin{lstlisting}
+w, b = model.coef_[0], float(model.intercept_[0])   # raw centimetres
+G2, G4 = np.meshgrid(np.linspace(X[:, 0].min(), X[:, 0].max(), 14),
+                     np.linspace(X[:, 2].min(), X[:, 2].max(), 14))
+G3 = -(w[0] * G2 + w[2] * G4 + b) / w[1]            # x3 on the s = 0 plane
+ax.plot_surface(G2, G3, G4, color="#5C6675", alpha=0.28, linewidth=0)
+\end{lstlisting}
+\end{codebox}
+
+% ------------------------------------------------------------ 4. task 3
+\section{Task 3: probability throughout the volume}
+
+The same model, asked everywhere rather than only on its tie: an $8\times12\times8$ grid of
+768 probes spanning the measured ranges, each coloured by $q$. One detail decides whether
+the figure is correct --- \code{model.classes_} is \code{[1, 2]}, so virginica is
+\emph{column 1}, not column 2 as in the three-species figures. The column is looked up from
+\code{classes_} rather than typed in.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{../project2-visualization-student/outputs/probability_3d.png}
+\caption{$q=P(\text{virginica})$ at 768 synthetic probes, orange ($0$) to green ($1$), on a
+fixed $0$--$1$ colourbar, with the $q=0.5$ sheet drawn faintly for reference. Hollow rings
+are the 100 \emph{measured} flowers, solid dots are chosen inputs; depth shading dims the
+probes behind the front ones.}
+\label{fig:prob3d}
+\end{figure}
+
+Read along petal length and the colour runs from orange to green within about a centimetre;
+read along sepal width at fixed petals and it barely moves. The pale band around the sheet
+is the only region where the answer depends on exactly where a flower sits --- and 26 of the
+100 flowers sit in it ($0.2<q<0.8$). The volume also explains why the 2D problem was hard:
+the pale band is a \emph{slab}, and a 2D map is its shadow, in which versicolor and
+virginica are pressed together.
+
+\begin{codebox}
+\begin{lstlisting}
+probes = np.c_[G2.ravel(), G3.ravel(), G4.ravel()]        # 768 chosen inputs
+col = int(np.where(model.classes_ == 2)[0][0])            # virginica is column 1 here
+q = model.predict_proba(probes)[:, col]
+ax.scatter(*probes.T, c=q, cmap=Q_CMAP, vmin=0.0, vmax=1.0, s=18)
+\end{lstlisting}
+\end{codebox}
+
+% ------------------------------------------------------------ 5. task 4
+\section{Task 4: replaying 301 saved states}
+
+The extension asks a question the six required figures cannot answer: \emph{how does the map
+get there?} The supplied \code{learning_states.npz} holds 301 $(W,b)$ pairs, one per epoch,
+and \code{learning_history.csv} the matching accuracies. Nothing is retrained: each frame
+re-runs the forward pass $\arg\max(zW+b)$ on the same $19{,}200$ probes, with $z$ the
+standardised petal measurements. Only the parameters change, so any movement on screen is
+caused by learning alone.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.90\linewidth]{../project2-visualization-student/outputs/learning_replay.png}
+\caption{Six of the 301 saved states on the Task 1 grid, with the accuracy history beside
+them. Contours are re-drawn from each state, not retrained; the flowers never move. A
+101-frame animation (\code{learning\_replay.gif}, every third epoch) accompanies the sheet.}
+\label{fig:replay}
+\end{figure}
+
+At epoch 0 (Figure~\ref{fig:replay}, first panel) the weights are still noise: the regions are almost arbitrary (setosa takes
+only 10.5\,\% of the grid, versicolor 52.3\,\% of it) and accuracy is 26.7\,\%, i.e.\ chance. Within five epochs the
+model has committed to the right ordering --- setosa below-left, virginica above-right ---
+and 76.6\,\% of all grid cells have changed label; by epoch 15 it is 91.5\,\% and validation
+accuracy is 68.9\,\%. After that the map stops moving globally and starts negotiating
+locally: 18.1\,\% of cells change between epochs 60 and 300, and only 4.9\,\% between 150
+and 300.
+
+\begin{codebox}
+\begin{lstlisting}[linebackgroundcolor={\ifnum\value{lstnumber}=1 \color{greenplot!14}\fi}]
+logits = grid @ W + b                    # grid already standardised: (19200, 2) @ (2, 3)
+labels = logits.argmax(axis=1).reshape(shape)
+ax.contourf(grid[:, 0].reshape(shape), grid[:, 1].reshape(shape), labels,
+            levels=[-0.5, 0.5, 1.5, 2.5], colors=REGION_COLORS)
+\end{lstlisting}
+\end{codebox}
+\vspace{2pt}
+{\footnotesize\color{muted}\textbf{Highlighted line.} The replay needs no model object at
+all: a saved state is a matrix product and an \code{argmax}, which is why 301 frames cost
+less than one fit.\par}
+
+\subsection{Why the map settles before the score does}
+Validation accuracy peaks at 95.6\,\% (43/45) at epoch 125 and then \emph{falls} to
+91.1\,\% at epoch 300, while the visible map is almost unchanged. The cells that still move
+are the contested ones in the pale band of Figure~\ref{fig:prob3d}: there, shifting the sheet
+by a few tenths of a centimetre flips one or two validation flowers, each worth $2.2$ points on the score. The animation therefore separates two kinds of progress that a single
+accuracy number mixes --- a fast global reorientation (epochs 0--60) and a slow,
+high-variance local fit afterwards.
+
+\subsection{What I implemented}
+\begin{sloppypar}
+All four required plotting functions in \code{tasks.py} --- \code{plot_regions},
+\code{plot_probabilities}, \code{plot_boundary_3d} and \code{plot_probability_3d} --- plus
+the optional \code{draw_frame} hook and a new \code{extension.py} that builds the contact
+sheet and the 101-frame replay, called from \code{main.py} so that one command regenerates
+every figure. The shared palette, the region-edge segments and the plane parametrisation live
+in small helpers, so the four figures cannot drift apart visually.
+\end{sloppypar}
+
+\subsection{Limitations}
+Forty-five validation flowers mean one flower is $2.2$ points: the $91.1$ vs.\ $95.6$ gap
+is one flower and should not be read as a ranking of the algorithms, which would need
+repeated cross-validation. The 3D model is fitted to all 100 non-setosa flowers, so its
+97\,\% is an \emph{in-sample} number and is not comparable with the held-out $91.1$\,\%.
+Finally, a 3D scatter is a projection: flowers behind the sheet are still drawn, and only
+depth shading hints at their distance.
+
+\vspace{4pt}
+{\footnotesize\color{muted}Code, figures and a README that reproduces every number above
+are in the submitted project folder. Running \code{python main.py} with the
+\texttt{-{}-completed} flag writes all eight output files from a clean checkout.\par}
+
+\end{document}
