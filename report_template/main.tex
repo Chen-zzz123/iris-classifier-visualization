@@ -1,0 +1,398 @@
+% ============================================================
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+% This template can be modified according to the specific requirements of your experiment or project.
+% Produced by: Chao Fan and Kewei Ou, AI School of SZU
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}    % 字体支持
+\usepackage{xeCJK}       % 中文字体支持
+% Overleaf ships "Noto Serif CJK SC"; a local TeX installation often has only
+% the shorter family name, so fall back instead of failing to compile.
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont{Noto Serif SC}}
+% Libertinus Mono pairs with the body face and keeps U+002D in the text layer,
+% so code copied out of the PDF still runs.
+\IfFontExistsTF{Libertinus Mono}{\setmonofont{Libertinus Mono}[Scale=0.92]}{}
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}    % 页面边距控制
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}   % 支持长表格
+\usepackage{graphicx}    % 插入图片
+% Figures live in figs/ when the project is uploaded on its own (Overleaf) and in the
+% pipeline's outputs/ folder inside the repository; the first path that resolves wins.
+\graphicspath{{figs/}{../project2-visualization-student/outputs/}}
+\usepackage{fancyhdr}    % 页眉页脚控制
+\usepackage{tikz}        % 绘制框线等图形
+\usetikzlibrary{calc}    % 坐标计算
+\usepackage{verbatim}    % 显示代码块
+\usepackage{float}       % 控制图片浮动位置（[H]参数）
+
+% ---- 正文排版所需的补充宏包 ----
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{lstlinebgrd}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage[section]{placeins}
+
+\definecolor{blueplot}{HTML}{3B6EA5}
+\definecolor{orangeplot}{HTML}{DE8A3B}
+\definecolor{greenplot}{HTML}{4E9A51}
+\definecolor{ink}{HTML}{25292F}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{rule}{HTML}{DDE1E7}
+
+\captionsetup{font=small,labelfont={bf,color=ink},textfont={color=ink},
+  labelsep=period,skip=3pt}
+\captionsetup[sub]{font=footnotesize,labelfont={bf}}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blueplot},
+  commentstyle=\color{muted},
+  stringstyle=\color{greenplot!70!black},
+  numbers=left, numberstyle=\scriptsize\color{muted}, numbersep=8pt,
+  showstringspaces=false, breaklines=true,
+  xleftmargin=20pt, aboveskip=3pt, belowskip=0pt,
+  frame=lines, framerule=0.3pt, rulecolor=\color{rule},
+}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{2em}
+
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
+% \pagestyle{fancy}
+\fancyhf{} % 清空默认页眉页脚
+% \fancyhead[L]{深圳大学实验报告} % 左侧页眉文字
+\fancyhead[C]{} % 中间空
+\fancyhead[R]{} % 右侧空
+
+% ============================================================
+%                      文档开始
+% ============================================================
+
+\begin{document}
+
+% ============================================================
+% 封面页
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{鸢尾花分类器可视化}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{张军}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{陈思翰}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681073}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年12月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+% 正文部分
+% ============================================================
+
+\section{Objectives}
+
+Project 2 asks for four pictures of the same two Iris classifiers, and one question runs
+through all of them: \emph{where} do the models disagree, and can a single accuracy number
+see it? The four tasks are the decision regions and per-class probabilities of a logistic
+regression and a random forest (1), the $0.5$ plane of a binary model in three dimensions
+(2), that model's probability over a volume of probes (3), and a replay of 301 saved
+training states (4).
+
+Every figure comes from the supplied pipeline --- same split, scaler and hyper-parameters
+--- so that a difference between two panels is a difference between two \emph{models} and
+never between two scripts. Each panel also had to answer a question a reader can put to
+it; where it could not, it was redrawn rather than kept.
+
+\section{Overview}
+
+150 flowers; petal length and width for Task 1, sepal width plus both petal measurements
+for Tasks 2--4. A stratified 70/30 split gives 105 training rows and 45 validation rows,
+15 per species, and the \texttt{StandardScaler} is fitted on the training rows only
+(petal length $3.785\pm1.776$\,cm, width $1.206\pm0.774$\,cm). The classifiers are a
+logistic regression (\texttt{max\_iter=500}) and a 100-tree random forest, fitted on the
+same standardised rows.
+
+The probe grid is the other half of the method. A \emph{probe} is a coordinate handed to a
+fitted model, not a flower: nothing was measured at $(-0.1,2.8)$\,cm. Task 1 evaluates
+19{,}200 probes on a $160\times120$ lattice spanning $0.6$--$7.3$ by $-0.1$--$2.8$\,cm,
+deliberately wider than the data so that each region's edge stays inside the picture.
+Tasks 2 and 3 probe 768 points on an $8\times12\times8$ lattice; Task 4 pushes the same
+19{,}200 two-dimensional probes through 301 archived weight matrices.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.995\linewidth]{figs/concept_stages.png}
+    \caption{One model, three stages: (a) the 150 measured flowers; (b) the probe
+    lattice that asks the model everywhere, 368 of the 19{,}200 probes drawn; (c) the
+    regions that come back, with dashes where two scores tie --- the only places where the
+    opinion changes.}
+    \label{fig:concept}
+\end{figure}
+
+The decoupling in Figure~\ref{fig:concept} matters: a region map pictures the
+\emph{decision}, not the data, so two models fitted to identical rows still disagree.
+
+\section{Implementations}
+
+All work is in \texttt{tasks.py} (the four required functions plus a \texttt{draw\_frame}
+hook) and \texttt{extension.py} (Task 4). The supplied \texttt{main.py} gained two lines:
+a call to the extension, and \texttt{bbox\_inches="tight"} so that no figure carries a dead
+margin.
+
+\textbf{Task 1, regions.} Background from \texttt{contourf} on the 19{,}200-point label
+grid; measured flowers scattered on top at full saturation, so a flower disagreeing with
+its own background is visible at a glance. Region edges are drawn as \emph{cell borders}
+rather than a smooth contour, which keeps the $160\times120$ resolution honest: the
+stair-steps are the grid. The probability panels map every class on a fixed $0$--$1$ scale
+with one colorbar each, so a pale cell means ``unlikely'' rather than ``smallest maximum in
+this panel''; they also use \texttt{contourf}, not smooth shading, because the forest's
+probabilities are quantised by its tree votes and flat bands show that instead of faking a
+continuous surface.
+
+\textbf{Task 2, the plane.} The binary model is fitted in raw centimetres on the 100
+non-setosa flowers, giving $s = -0.607x_2 + 2.795x_3 + 2.437x_4 - 15.980$. The sheet is
+obtained by solving $s=0$ for $x_3$ over a rectangle of $(x_2,x_4)$. Solving for $x_4$
+would also be correct, but $x_3$ keeps every vertex inside the plotted petal-length range
+instead of clipping the patch at the axes box.
+
+\textbf{Task 3, the volume.} The same model is asked at 768 probes. Its
+\texttt{classes\_} array is \texttt{[1,\ 2]}, so virginica is column \textbf{1}: the
+code looks the column up from that array instead of assuming an index, which is the one
+place where this task silently differs from Task 1.
+
+\textbf{Task 4, the replay.} No model is retrained. Each archived $(W,b)$ pair is applied
+to the standardised probe grid and reduced by \texttt{argmax}, so any movement on screen is
+caused by a change of weights alone. A contact sheet shows six states with the accuracy
+curves beside them; a 101-frame GIF animates every third epoch.
+
+\begin{lstlisting}[linebackgroundcolor={%
+    \ifnum\value{lstnumber}=1 \color{blueplot!14}\fi
+    \ifnum\value{lstnumber}=4 \color{blueplot!14}\fi}]
+# Task 1: the region map is these two calls plus a scatter
+ax.contourf(xx, yy, region, levels=[-0.5, 0.5, 1.5, 2.5],
+            colors=REGION_COLORS)        # explicit colours, no colormap
+# Task 3: virginica is column 1 here, because classes_ is [1, 2]
+col = int(np.where(model.classes_ == 2)[0][0])
+q = model.predict_proba(probes)[:, col]
+\end{lstlisting}
+
+\section{Results}
+
+Held out, the logistic regression scores 41/45 (91.1\,\%) and the forest 43/45
+(95.6\,\%). All four logistic errors sit in one narrow window --- petal length
+$4.5$--$5.6$\,cm, width $1.4$--$1.7$\,cm --- and each is won by a margin of $0.07$ or
+less, the signature of a two-dimensional projection that discarded the separating
+information rather than of a model that failed to fit.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{logistic_regions.png}
+        \caption{logistic regression}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{forest_regions.png}
+        \caption{random forest, 100 trees}
+    \end{subfigure}
+    \caption{Same question, same grid, same axes. Logistic borders are straight; the
+    forest's are axis-aligned, so it owns small islands --- the versicolor sliver near
+    $(5.0,1.5)$\,cm --- that follow a handful of flowers, not structure.}
+    \label{fig:regions}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.46\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{boundary_3d.png}
+        \caption{the $s=0$ plane}
+    \end{subfigure}\hspace{0.02\linewidth}%
+    \begin{subfigure}[t]{0.46\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{probability_3d.png}
+        \caption{$q=P(\text{virginica})$ in space}
+    \end{subfigure}
+    \caption{Left: the fitted sheet through 50 versicolor and 50 virginica flowers; below
+    and left of it is versicolor. Right: the same model at 768 probes on a fixed $0$--$1$
+    scale. The band with $0.2<q<0.8$ holds 26 of 100 flowers and is a slab, not a curve.}
+    \label{fig:volume}
+\end{figure}
+
+Task 4 is where the numbers separate from the picture. At epoch 0 the weights are still
+noise --- setosa takes only 10.5\,\% of the grid and accuracy is 26.7\,\% --- yet by epoch
+15 the map has committed to the right ordering and 76.6\,\% of all cells have changed
+label. Validation accuracy climbs to 95.6\,\% at epoch 125 and then falls back to
+91.1\,\%, while the visible map barely moves: only 18.1\,\% of cells change between epochs
+60 and 300, and nearly all of them lie in the versicolor/virginica band.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\linewidth]{learning_replay.png}
+    \caption{Six of the 301 archived states with the accuracy history. Each panel is
+    redrawn from a saved $(W,b)$; the flowers never move.}
+    \label{fig:replay}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Numbers quoted in this report.}
+\label{tab:numbers}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Logistic regression, held out & 41/45 = 91.1\,\% \\
+Random forest, held out & 43/45 = 95.6\,\% \\
+Logistic errors & $x_3\in[4.5,5.6]$, $x_4\in[1.4,1.7]$\,cm, $p\le0.62$ \\
+Binary model, in-sample (100 flowers) & 97/100 \\
+$q$ at $(3.00,5.00,1.57)$\,cm & 0.5001 \\
+Flowers with $0.2<q<0.8$ & 26/100 \\
+Cells relabelled, epoch 0 $\rightarrow$ 300 & 81.2\,\% (76.6\,\% by epoch 15) \\
+Validation accuracy, peak / final & 95.6\,\% (125) / 91.1\,\% (300) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Discussion}
+
+The 4.9-point gap between the classifiers is \textbf{one flower out of 45}. On 45
+validation rows each row is worth 2.2 points, so the forest's advantage is a single
+decision on a flower the logistic model also found hard. It is not a ranking; claiming one
+would need repeated cross-validation rather than a single split.
+
+Three limits are stated rather than hidden. The binary model's 97\,\% is \emph{in-sample}
+--- all 100 flowers took part in the fit --- so it cannot be compared with the held-out
+91.1\,\%. The 3D probability view is a projection: flowers behind the sheet are still
+drawn, and only depth shading hints at their distance, so the picture is honest about
+colour but not about depth. And the region maps are extrapolations outside the measured
+cloud (Figure~\ref{fig:concept}, panel 3): where no flower was measured, the colour is the
+model's opinion and nothing more.
+
+What the replay adds is a distinction a single number cannot carry. The map stabilises
+early and the score keeps moving, so late-epoch progress is not reorganisation but
+negotiation inside the contested band, a few cells at a time, each worth one or two
+flowers. Comparing the two model families under cross-validation, or adding a third
+measurement to break that band, is the natural next step.
+
+\vspace{2pt}
+{\footnotesize\color{muted}Code, the eight figures and a README that reproduces every
+number here: \href{https://github.com/Chen-zzz123/iris-classifier-visualization}%
+{\nolinkurl{github.com/Chen-zzz123/iris-classifier-visualization}}. Running
+\texttt{python main.py --completed} regenerates all eight output files in 7.7\,s.}
+
+\clearpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+% 绘制正文外框（包含批阅区域）
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+% 批阅区
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+% 备注部分
+\noindent \textbf{备注：}
+
+% 框外的注释
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
+
+\end{document}

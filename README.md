@@ -66,8 +66,12 @@ task drew something. Tested with Python 3.13, numpy 2.5, matplotlib 3.11, scikit
 
 ```
 README.md                          this page
-report/project2_report.pdf         5-page write-up (what each figure shows and why)
-report/project2_report.tex         XeLaTeX source
+report_template/                   the submitted report, in the SZU experiment-report format
+├── main.tex                       cover + 4-page body + grading page (XeLaTeX)
+├── figs/concept_stages.png        Figure 1, drawn by make_concept.py
+└── make_concept.py
+report/project2_report.pdf         earlier paper-style write-up (5 pages, also included)
+report/project2_report.tex         its XeLaTeX source
 project2-visualization-student/
 ├── main.py                        supplied pipeline + call to the extension
 ├── tasks.py                       the four required functions (+ draw_frame hook)
@@ -77,6 +81,17 @@ project2-visualization-student/
 ├── outputs/                       eight generated figures
 └── README.md                      reproducibility notes, one section per figure
 ```
+
+## The report
+
+Two versions are included. `report_template/main.tex` is the one submitted: it uses the
+School of AI's experiment-report template (Chinese cover, English body, grading page) and
+keeps the body to four pages, inside the five-page limit. `report/` holds an earlier
+free-standing write-up of the same work, kept because it states the method at more length.
+
+`report_template/main.tex` compiles on its own — `\graphicspath` looks in `figs/` first
+and falls back to `project2-visualization-student/outputs/`, so the same file works in this
+repository and as a standalone Overleaf project. Compile with XeLaTeX, twice.
 
 ## Notes
 
