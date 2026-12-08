@@ -106,11 +106,14 @@ the accuracy curves; `learning_replay.gif` animates every third epoch.
 | Grid cells changing label, epoch 0 → 300 | 81.2 % |
 | Validation accuracy, peak / final | 95.6 % (epoch 125) / 91.1 % (epoch 300) |
 
-## 6. Anything to change before submitting
+## 6. Repository
 
-* Add your student ID to the report title block.
-* If you push the folder to GitHub, add the repository link to the report's title block
-  (the assignment lists this as a suggestion, not a requirement).
+Code, figures and report are published at
+<https://github.com/Chen-zzz123/iris-classifier-visualization>.
+
+The four lecture excerpts the assignment supplied (`task-sources/`) are course material and
+are not redistributed in the public repository. Nothing in the code reads them — `data/` is
+all that is needed to run the pipeline.
 
 ## 7. Contents
 
