@@ -3,7 +3,9 @@
 \usepackage[margin=2.0cm,top=1.8cm,bottom=1.9cm]{geometry}
 \usepackage{libertinus}
 \usepackage{fontspec}
-\IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.86]}{}
+% Libertinus Mono is the sibling of the body face and, unlike Consolas,
+% maps the hyphen to U+002D in the PDF text layer, so code and URLs copy out intact.
+\setmonofont{Libertinus Mono}[Scale=0.92]
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{float}
